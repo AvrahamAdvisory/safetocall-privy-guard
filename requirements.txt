@@ -1,0 +1,7 @@
+requests>=2.31
+cryptography>=42
+eth-abi>=5
+eth-utils>=4
+# used by run_demo.py to decode and verify the signed transaction locally:
+eth-account>=0.11
+hexbytes>=1

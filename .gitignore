@@ -1,0 +1,15 @@
+# secrets: Privy app secret, P-256 keys, ids
+secrets/
+*.pem
+*.env
+.env
+
+# local run output
+audit.jsonl
+run.log
+run_coldwarm.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/

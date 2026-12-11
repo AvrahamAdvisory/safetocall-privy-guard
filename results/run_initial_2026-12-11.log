@@ -1,0 +1,47 @@
+[2026-12-11T18:11:31.540Z] SafeToCall guard x Privy 2-of-2 key quorum demo (SIGN-ONLY, value 0, no broadcast)
+[2026-12-11T18:11:31.540Z] ==============================================================================
+[2026-12-11T18:11:31.569Z] SETUP agent key: P-256, generated now; pub(base64 DER) MFkwEwYHKoZIzj0CAQYIKoZI...
+[2026-12-11T18:11:31.569Z] SETUP guard key: P-256, generated now; pub(base64 DER) MFkwEwYHKoZIzj0CAQYIKoZI...
+[2026-12-11T18:11:31.569Z] SETUP private keys stored only in the customer's secrets folder; not printed.
+[2026-12-11T18:11:31.981Z] SETUP POST /v1/key_quorums -> HTTP 200 (412 ms)
+[2026-12-11T18:11:31.982Z] SETUP key quorum: threshold=2, members=2 keys
+[2026-12-11T18:11:32.371Z] SETUP POST /v1/wallets (owner_id=<KEY_QUORUM_ID>) -> HTTP 200 (388 ms)
+[2026-12-11T18:11:32.371Z] SETUP wallet owner_id matches quorum: True
+[2026-12-11T18:11:32.372Z] SETUP wallet address 0xA62F0e6EC564c76dcD0D60b809E37bA75f807989 (throwaway demo wallet)
+[2026-12-11T18:11:32.649Z] SETUP Base balance of wallet: 0 wei (must be 0; never funded)
+[2026-12-11T18:11:32.649Z] POLICY sign_on_caution=True, allowed rpc=('eth_signTransaction',), max_wait_s=30.0
+
+[2026-12-11T18:11:32.649Z] SCENARIO A: agent asks to sign a tx to a token flagged stop
+[2026-12-11T18:11:32.649Z] ------------------------------------------------------------------------------
+[2026-12-11T18:11:32.649Z] A request: eth_signTransaction chain 8453 to <STOP_ADDRESS> value 0x0 data 0x
+[2026-12-11T18:11:32.673Z] A agent key: SIGNED (1 of 2)
+[2026-12-11T18:11:33.253Z] A SafeToCall: verdict=stop not_checked_items=14 calls=1 time=579 ms
+[2026-12-11T18:11:33.253Z] A guard: REFUSED -> refused: verdict stop (<REASON_TEXT_FROM_ANSWER>)
+[2026-12-11T18:11:33.253Z] A sending to Privy with 1 signature(s) (agent only)
+[2026-12-11T18:11:33.675Z] A Privy POST /v1/wallets/<WALLET_ID>/rpc -> HTTP 401 (421 ms)
+[2026-12-11T18:11:33.675Z] A Privy body: {"error":"Not enough valid authorization signatures provided in `privy-authorization-signature` header. Your payload may be malformed or your signing keys may be incorrect or expired. Learn more about authorization signatures here: https://docs.privy.io/api-reference/authorization-signatures."}
+
+[2026-12-11T18:11:33.675Z] SCENARIO B: agent asks to sign a tx to a contract with verdict no_flags_found
+[2026-12-11T18:11:33.675Z] ------------------------------------------------------------------------------
+[2026-12-11T18:11:33.675Z] B request: eth_signTransaction chain 8453 to 0x4200000000000000000000000000000000000006 value 0x0 data 0xd0e30db0 (deposit(), value 0)
+[2026-12-11T18:11:33.676Z] B agent key: SIGNED (1 of 2)
+[2026-12-11T18:11:34.266Z] B SafeToCall: verdict=no_flags_found not_checked_items=16 calls=1 time=590 ms
+[2026-12-11T18:11:34.266Z] B guard: SIGNED (2 of 2) -> signed: verdict no_flags_found
+[2026-12-11T18:11:34.266Z] B sending to Privy with 2 signature(s) (agent,guard)
+[2026-12-11T18:11:34.543Z] B Privy POST /v1/wallets/<WALLET_ID>/rpc -> HTTP 200 (276 ms)
+[2026-12-11T18:11:34.543Z] B Privy response: method=eth_signTransaction encoding=rlp signed_transaction=0x02f87082210580830f424084...2de95037 (115 bytes)
+[2026-12-11T18:11:35.189Z] B decoded locally (not broadcast): {'decode_error': 'TypeError("expected Hexbytes, got <class \'bytes\'>")'}
+
+[2026-12-11T18:11:35.189Z] SCENARIO C: guard fail-closed checks (local; Privy not called)
+[2026-12-11T18:11:35.189Z] ------------------------------------------------------------------------------
+[2026-12-11T18:11:35.189Z] C SafeToCall timeout                               -> REFUSED: refused (fail closed): TimeoutError: no answer in time
+[2026-12-11T18:11:37.200Z] C SafeToCall unreachable (real HTTP to closed port) -> REFUSED: refused (fail closed): ConnectTimeout: HTTPConnectionPool(host='127.0.0.1', port=9): Max retries exceeded with url: /mcp (Caused by ConnectTimeoutError(<HTTPConnection(host='127.0.0.1', port=9) at 0x1efb8920980>, 'Connection to 127.0.0.1 timed out. (connect timeout=2)'))
+[2026-12-11T18:11:37.201Z] C answer without verdict                           -> REFUSED: refused (fail closed): missing or unknown verdict None
+[2026-12-11T18:11:37.201Z] C unknown verdict 'ok'                             -> REFUSED: refused (fail closed): missing or unknown verdict 'ok'
+[2026-12-11T18:11:37.201Z] C no_flags_found but no not_checked                -> REFUSED: refused (fail closed): answer has no not_checked list
+[2026-12-11T18:11:37.201Z] C caution with sign_on_caution=False               -> REFUSED: refused: verdict caution and sign_on_caution=False (r)
+[2026-12-11T18:11:37.201Z] C caution with sign_on_caution=True                -> SIGNED: signed: verdict caution | CAUTION logged, signing per policy: owner is one key
+[2026-12-11T18:11:37.201Z] C rpc method eth_sendTransaction (broadcast)       -> REFUSED: refused: rpc method 'eth_sendTransaction' not allowed by policy
+
+[2026-12-11T18:11:37.450Z] END Base balance of wallet: 0 wei. Nothing was broadcast (sign-only calls).
+[2026-12-11T18:11:37.450Z] SUMMARY {"A": {"verdict": "stop", "guard_signed": false, "privy_status": 401, "safetocall_ms": 579, "privy_ms": 421}, "B": {"verdict": "no_flags_found", "guard_signed": true, "privy_status": 200, "safetocall_ms": 590, "privy_ms": 276}}

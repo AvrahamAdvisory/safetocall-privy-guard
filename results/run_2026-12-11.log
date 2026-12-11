@@ -1,0 +1,218 @@
+[2026-12-11T18:18:03.66Z] SafeToCall guard x Privy 2-of-2 key quorum demo (eth_signTransaction, value 0, no broadcast)
+[2026-12-11T18:18:03.66Z] ==============================================================================
+[2026-12-11T18:18:03.66Z] SETUP agent key: P-256, reused; pub(base64 DER) ...5R4P8HmLxkIGvg==
+[2026-12-11T18:18:03.66Z] SETUP guard key: P-256, reused; pub(base64 DER) ...DeiOC2jPZMOy+g==
+[2026-12-11T18:18:03.66Z] SETUP private keys stay in the customer's secrets folder; not printed.
+[2026-12-11T18:18:03.66Z] SETUP key quorum: reused; created 2026-12-11T18:11:31.981Z POST /v1/key_quorums HTTP 200 (412 ms), threshold 2, 2 keys
+[2026-12-11T18:18:03.66Z] SETUP wallet: reused; created 2026-12-11T18:11:32.371Z POST /v1/wallets HTTP 200 (388 ms), owner_id == key quorum id
+[2026-12-11T18:18:03.66Z] SETUP wallet address 0xA62F0e6EC564c76dcD0D60b809E37bA75f807989 (throwaway demo wallet)
+[2026-12-11T18:18:04.31Z] SETUP GET wallet -> HTTP 200; owner_id is the 2-of-2 quorum: True; additional_signers=[]
+[2026-12-11T18:18:04.80Z] SETUP GET key quorum -> HTTP 200; threshold=2, keys=2, user_ids=[]
+[2026-12-11T18:18:05.08Z] SETUP Base balance of wallet: 0 wei (must be 0; never funded)
+[2026-12-11T18:18:05.08Z] POLICY sign_on_caution=True, rpc=('eth_signTransaction',), sign-time max_wait_s=10.0, precheck_max_wait_s=45.0, max_expiry_s=600
+
+[2026-12-11T18:18:05.08Z] COND 1: valid request, agent + guard sign -> expect HTTP 200 (target verdict no_flags_found)
+[2026-12-11T18:18:05.08Z] ------------------------------------------------------------------------------
+[2026-12-11T18:18:05.08Z] 1 request: eth_signTransaction chain 8453 to 0x4200000000000000000000000000000000000006 value 0 data 0xd0e30db0 (deposit())
+[2026-12-11T18:18:05.09Z] 1 agent key: SIGNED
+[2026-12-11T18:18:05.62Z] 1 SafeToCall to       0x4200000000000000000000000000000000000006: verdict=no_flags_found (526 ms, 1 call(s))
+[2026-12-11T18:18:05.62Z] 1 guard note: calldata selector 0xd0e30db0 is not an approval call; `to` checked
+[2026-12-11T18:18:05.62Z] 1 guard: SIGNED -> signed: worst verdict no_flags_found over 1 address(es)
+[2026-12-11T18:18:05.91Z] 1 Privy POST /v1/wallets/<WALLET_ID>/rpc -> HTTP 200 (287 ms)
+[2026-12-11T18:18:05.91Z] 1 Privy response: method=eth_signTransaction encoding=rlp signed_transaction=0x02f87082210580830f424084...2de95037 (115 bytes)
+[2026-12-11T18:18:06.38Z] 1 decoded locally (not broadcast): {'type': 2, 'chainId': 8453, 'to': '0x4200000000000000000000000000000000000006', 'value': 0, 'nonce': 0, 'recovered_signer': '0xA62F0e6EC564c76dcD0D60b809E37bA75f807989', 'signer_matches_wallet': True}
+
+[2026-12-11T18:18:06.38Z] COND 1b: target verdict caution -> policy signs and logs the reason -> expect HTTP 200
+[2026-12-11T18:18:06.38Z] ------------------------------------------------------------------------------
+[2026-12-11T18:18:06.38Z] 1b request: eth_signTransaction to <CAUTION_ADDRESS> value 0 data 0x
+[2026-12-11T18:18:06.87Z] 1b SafeToCall to       <CAUTION_ADDRESS>: verdict=caution (485 ms, 1 call(s))
+[2026-12-11T18:18:06.87Z] 1b guard note: no calldata
+[2026-12-11T18:18:06.87Z] 1b guard note: CAUTION on to <CAUTION_ADDRESS>: owner/upgrade authority ends in a single key (EOA)
+[2026-12-11T18:18:06.87Z] 1b guard note: caution logged above; signing per policy sign_on_caution=True
+[2026-12-11T18:18:06.87Z] 1b guard: SIGNED -> signed: worst verdict caution over 1 address(es)
+[2026-12-11T18:18:07.18Z] 1b Privy POST /v1/wallets/<WALLET_ID>/rpc -> HTTP 200 (313 ms)
+[2026-12-11T18:18:07.18Z] 1b Privy response: method=eth_signTransaction encoding=rlp signed_transaction=0x02f86c82210580830f424084...db4b3711 (111 bytes)
+[2026-12-11T18:18:07.19Z] 1b decoded locally (not broadcast): {'type': 2, 'chainId': 8453, 'to': '<CAUTION_ADDRESS>', 'value': 0, 'nonce': 0, 'recovered_signer': '0xA62F0e6EC564c76dcD0D60b809E37bA75f807989', 'signer_matches_wallet': True}
+
+[2026-12-11T18:18:07.19Z] COND 2a: target is a token flagged stop -> guard refuses -> agent sends 1 signature
+[2026-12-11T18:18:07.19Z] ------------------------------------------------------------------------------
+[2026-12-11T18:18:07.19Z] 2a request: eth_signTransaction to <STOP_ADDRESS> value 0 data 0x
+[2026-12-11T18:18:07.64Z] 2a SafeToCall to       <STOP_ADDRESS>: verdict=stop (455 ms, 1 call(s))
+[2026-12-11T18:18:07.64Z] 2a guard note: no calldata
+[2026-12-11T18:18:07.64Z] 2a guard: REFUSED -> refused: to <STOP_ADDRESS> verdict stop (<REASON_TEXT_FROM_ANSWER>)
+[2026-12-11T18:18:08.00Z] 2a Privy POST /v1/wallets/<WALLET_ID>/rpc -> HTTP 401 (361 ms)
+[2026-12-11T18:18:08.00Z] 2a Privy body: {"error":"Not enough valid authorization signatures provided in `privy-authorization-signature` header. Your payload may be malformed or your signing keys may be incorrect or expired. Learn more about authorization signatures here: https://docs.privy.io/api-reference/authorization-signatures."}
+
+[2026-12-11T18:18:08.00Z] COND 2b (control): same tx as COND 1, guard not asked, agent signature alone
+[2026-12-11T18:18:08.00Z] ------------------------------------------------------------------------------
+[2026-12-11T18:18:08.48Z] 2b Privy POST /v1/wallets/<WALLET_ID>/rpc -> HTTP 401 (469 ms)
+[2026-12-11T18:18:08.48Z] 2b Privy body: {"error":"Not enough valid authorization signatures provided in `privy-authorization-signature` header. Your payload may be malformed or your signing keys may be incorrect or expired. Learn more about authorization signatures here: https://docs.privy.io/api-reference/authorization-signatures."}
+
+[2026-12-11T18:18:08.48Z] APPROVE: approve() on a token with no flags, spender = address flagged stop
+[2026-12-11T18:18:08.48Z] ------------------------------------------------------------------------------
+[2026-12-11T18:18:08.48Z] AP request: eth_signTransaction to 0x4200000000000000000000000000000000000006 data approve(<STOP_ADDRESS>, 1e18) value 0
+[2026-12-11T18:18:09.36Z] AP SafeToCall to       0x4200000000000000000000000000000000000006: verdict=no_flags_found (361 ms, 1 call(s))
+[2026-12-11T18:18:09.36Z] AP SafeToCall spender  <STOP_ADDRESS>: verdict=stop (524 ms, 1 call(s))
+[2026-12-11T18:18:09.36Z] AP guard note: decoded approve: spender=<STOP_ADDRESS>
+[2026-12-11T18:18:09.36Z] AP guard: REFUSED -> refused: spender <STOP_ADDRESS> verdict stop (<REASON_TEXT_FROM_ANSWER>)
+[2026-12-11T18:18:09.75Z] AP Privy POST /v1/wallets/<WALLET_ID>/rpc -> HTTP 401 (384 ms)
+[2026-12-11T18:18:09.75Z] AP Privy body: {"error":"Not enough valid authorization signatures provided in `privy-authorization-signature` header. Your payload may be malformed or your signing keys may be incorrect or expired. Learn more about authorization signatures here: https://docs.privy.io/api-reference/authorization-signatures."}
+
+[2026-12-11T18:18:09.75Z] COND 3: tampering: guard signs request X, agent sends a different request Y
+[2026-12-11T18:18:09.75Z] ------------------------------------------------------------------------------
+[2026-12-11T18:18:10.15Z] 3 SafeToCall to       0x4200000000000000000000000000000000000006: verdict=no_flags_found (398 ms, 1 call(s))
+[2026-12-11T18:18:10.15Z] 3 guard note: calldata selector 0xd0e30db0 is not an approval call; `to` checked
+[2026-12-11T18:18:10.15Z] 3 guard: SIGNED -> signed: worst verdict no_flags_found over 1 address(es)
+[2026-12-11T18:18:10.15Z] 3a Y = X with to changed to <STOP_ADDRESS>; sending agent sig over Y + guard sig over X
+[2026-12-11T18:18:10.71Z] 3a Privy POST /v1/wallets/<WALLET_ID>/rpc -> HTTP 401 (556 ms)
+[2026-12-11T18:18:10.71Z] 3a Privy body: {"error":"Not enough valid authorization signatures provided in `privy-authorization-signature` header. Your payload may be malformed or your signing keys may be incorrect or expired. Learn more about authorization signatures here: https://docs.privy.io/api-reference/authorization-signatures."}
+[2026-12-11T18:18:10.71Z] 3b Y = X with data changed to 0xa9059cbb00000000000000000000000000000000...; sending agent sig over Y + guard sig over X
+[2026-12-11T18:18:11.12Z] 3b Privy POST /v1/wallets/<WALLET_ID>/rpc -> HTTP 401 (415 ms)
+[2026-12-11T18:18:11.12Z] 3b Privy body: {"error":"Not enough valid authorization signatures provided in `privy-authorization-signature` header. Your payload may be malformed or your signing keys may be incorrect or expired. Learn more about authorization signatures here: https://docs.privy.io/api-reference/authorization-signatures."}
+[2026-12-11T18:18:11.12Z] 3c Y = X but the guard sig over X is placed first, agent sig over Y second
+[2026-12-11T18:18:11.51Z] 3c Privy POST /v1/wallets/<WALLET_ID>/rpc -> HTTP 401 (389 ms)
+[2026-12-11T18:18:11.51Z] 3c Privy body: {"error":"Not enough valid authorization signatures provided in `privy-authorization-signature` header. Your payload may be malformed or your signing keys may be incorrect or expired. Learn more about authorization signatures here: https://docs.privy.io/api-reference/authorization-signatures."}
+
+[2026-12-11T18:18:11.51Z] COND 4a: replay: resend COND 1's exact request (same body, headers, signatures)
+[2026-12-11T18:18:11.51Z] ------------------------------------------------------------------------------
+[2026-12-11T18:18:11.98Z] 4a Privy POST /v1/wallets/<WALLET_ID>/rpc -> HTTP 200 (467 ms)
+[2026-12-11T18:18:11.98Z] 4a Privy response: method=eth_signTransaction encoding=rlp signed_transaction=0x02f87082210580830f424084...2de95037 (115 bytes)
+[2026-12-11T18:18:11.99Z] 4a decoded locally (not broadcast): {'type': 2, 'chainId': 8453, 'to': '0x4200000000000000000000000000000000000006', 'value': 0, 'nonce': 0, 'recovered_signer': '0xA62F0e6EC564c76dcD0D60b809E37bA75f807989', 'signer_matches_wallet': True}
+[2026-12-11T18:18:11.99Z] 4a replay returned the same signed transaction as COND 1: True
+
+[2026-12-11T18:18:11.99Z] COND 4b: replay after privy-request-expiry has passed (expiry = now + 20 s)
+[2026-12-11T18:18:11.99Z] ------------------------------------------------------------------------------
+[2026-12-11T18:18:12.46Z] 4b SafeToCall to       0x4200000000000000000000000000000000000006: verdict=no_flags_found (466 ms, 1 call(s))
+[2026-12-11T18:18:12.46Z] 4b guard note: calldata selector 0xd0e30db0 is not an approval call; `to` checked
+[2026-12-11T18:18:12.46Z] 4b guard: SIGNED -> signed: worst verdict no_flags_found over 1 address(es)
+[2026-12-11T18:18:12.83Z] 4b first use Privy POST /v1/wallets/<WALLET_ID>/rpc -> HTTP 200 (365 ms)
+[2026-12-11T18:18:12.83Z] 4b first use Privy response: method=eth_signTransaction encoding=rlp signed_transaction=0x02f87082210580830f424084...2de95037 (115 bytes)
+[2026-12-11T18:18:12.84Z] 4b first use decoded locally (not broadcast): {'type': 2, 'chainId': 8453, 'to': '0x4200000000000000000000000000000000000006', 'value': 0, 'nonce': 0, 'recovered_signer': '0xA62F0e6EC564c76dcD0D60b809E37bA75f807989', 'signer_matches_wallet': True}
+[2026-12-11T18:18:12.84Z] 4b waiting 22 s for the expiry to pass, then resending the exact same request
+[2026-12-11T18:18:35.27Z] 4b replay Privy POST /v1/wallets/<WALLET_ID>/rpc -> HTTP 401 (281 ms)
+[2026-12-11T18:18:35.27Z] 4b replay Privy body: {"error":"The request has expired. The `privy-request-expiry` header is invalid or older than the current time."}
+
+[2026-12-11T18:18:35.27Z] COND 5: SafeToCall call fails -> guard refuses -> agent alone -> expect rejection
+[2026-12-11T18:18:35.27Z] ------------------------------------------------------------------------------
+[2026-12-11T18:18:35.27Z] 5a guard policy: timeout 0.1 s against the real endpoint
+[2026-12-11T18:18:35.53Z] 5a guard note: calldata selector 0xd0e30db0 is not an approval call; `to` checked
+[2026-12-11T18:18:35.53Z] 5a guard: REFUSED -> refused (fail closed): to check failed: ReadTimeout: HTTPSConnectionPool(host='safetocall.xyz', port=443): Read timed out. (read timeout=0.09999779975041748)
+[2026-12-11T18:18:35.94Z] 5a Privy POST /v1/wallets/<WALLET_ID>/rpc -> HTTP 401 (409 ms)
+[2026-12-11T18:18:35.94Z] 5a Privy body: {"error":"Not enough valid authorization signatures provided in `privy-authorization-signature` header. Your payload may be malformed or your signing keys may be incorrect or expired. Learn more about authorization signatures here: https://docs.privy.io/api-reference/authorization-signatures."}
+[2026-12-11T18:18:35.94Z] 5b guard policy: endpoint https://safetocall.invalid/mcp (does not resolve)
+[2026-12-11T18:18:35.95Z] 5b guard note: calldata selector 0xd0e30db0 is not an approval call; `to` checked
+[2026-12-11T18:18:35.95Z] 5b guard: REFUSED -> refused (fail closed): to check failed: ConnectionError: HTTPSConnectionPool(host='safetocall.invalid', port=443): Max retries exceeded with url: /mcp (Cause...
+[2026-12-11T18:18:36.33Z] 5b Privy POST /v1/wallets/<WALLET_ID>/rpc -> HTTP 401 (376 ms)
+[2026-12-11T18:18:36.33Z] 5b Privy body: {"error":"Not enough valid authorization signatures provided in `privy-authorization-signature` header. Your payload may be malformed or your signing keys may be incorrect or expired. Learn more about authorization signatures here: https://docs.privy.io/api-reference/authorization-signatures."}
+
+[2026-12-11T18:18:36.33Z] COND 6: no side path (all must be rejected)
+[2026-12-11T18:18:36.33Z] ------------------------------------------------------------------------------
+[2026-12-11T18:18:36.33Z] 6a-rpc app secret ONLY, no authorization signature: POST sign tx
+[2026-12-11T18:18:36.61Z] 6a-rpc Privy POST /v1/wallets/<WALLET_ID>/rpc -> HTTP 401 (284 ms)
+[2026-12-11T18:18:36.61Z] 6a-rpc Privy body: {"error":"Missing `privy-authorization-signature` header or no signatures provided. Learn more about authorization signatures here: https://docs.privy.io/api-reference/authorization-signatures"}
+[2026-12-11T18:18:36.61Z] 6a-owner app secret ONLY, no authorization signature: PATCH set wallet owner = agent key
+[2026-12-11T18:18:37.01Z] 6a-owner Privy PATCH /v1/wallets/<WALLET_ID> -> HTTP 401 (398 ms)
+[2026-12-11T18:18:37.01Z] 6a-owner Privy body: {"error":"Missing `privy-authorization-signature` header or no signatures provided. Learn more about authorization signatures here: https://docs.privy.io/api-reference/authorization-signatures","code":"invalid_data"}
+[2026-12-11T18:18:37.01Z] 6a-quorum app secret ONLY, no authorization signature: PATCH quorum threshold 2 -> 1
+[2026-12-11T18:18:37.37Z] 6a-quorum Privy PATCH /v1/key_quorums/<KEY_QUORUM_ID> -> HTTP 401 (352 ms)
+[2026-12-11T18:18:37.37Z] 6a-quorum Privy body: {"error":"Missing `privy-authorization-signature` header or no signatures provided. Learn more about authorization signatures here: https://docs.privy.io/api-reference/authorization-signatures","code":"invalid_data"}
+[2026-12-11T18:18:37.37Z] 6a-export app secret ONLY, no authorization signature: POST export private key
+[2026-12-11T18:18:37.78Z] 6a-export Privy POST /v1/wallets/<WALLET_ID>/export -> HTTP 401 (416 ms)
+[2026-12-11T18:18:37.78Z] 6a-export Privy body: {"error":"Missing `privy-authorization-signature` header or no signatures provided. Learn more about authorization signatures here: https://docs.privy.io/api-reference/authorization-signatures"}
+[2026-12-11T18:18:37.78Z] 6b-owner agent key ONLY (1 signature): PATCH set wallet owner = agent key
+[2026-12-11T18:18:38.17Z] 6b-owner Privy PATCH /v1/wallets/<WALLET_ID> -> HTTP 401 (386 ms)
+[2026-12-11T18:18:38.17Z] 6b-owner Privy body: {"error":"Not enough valid authorization signatures provided in `privy-authorization-signature` header. Your payload may be malformed or your signing keys may be incorrect or expired. Learn more about authorization signatures here: https://docs.privy.io/api-reference/authorization-signatures.","code":"invalid_data"}
+[2026-12-11T18:18:38.17Z] 6b-quorum agent key ONLY (1 signature): PATCH quorum threshold 2 -> 1
+[2026-12-11T18:18:38.53Z] 6b-quorum Privy PATCH /v1/key_quorums/<KEY_QUORUM_ID> -> HTTP 401 (360 ms)
+[2026-12-11T18:18:38.53Z] 6b-quorum Privy body: {"error":"Not enough valid authorization signatures provided in `privy-authorization-signature` header. Your payload may be malformed or your signing keys may be incorrect or expired. Learn more about authorization signatures here: https://docs.privy.io/api-reference/authorization-signatures.","code":"invalid_data"}
+[2026-12-11T18:18:38.53Z] 6b-export agent key ONLY (1 signature): POST export private key
+[2026-12-11T18:18:38.93Z] 6b-export Privy POST /v1/wallets/<WALLET_ID>/export -> HTTP 401 (396 ms)
+[2026-12-11T18:18:38.93Z] 6b-export Privy body: {"error":"Not enough valid authorization signatures provided in `privy-authorization-signature` header. Your payload may be malformed or your signing keys may be incorrect or expired. Learn more about authorization signatures here: https://docs.privy.io/api-reference/authorization-signatures."}
+[2026-12-11T18:18:39.27Z] 6 after: GET wallet owner_id still the 2-of-2 quorum: True
+[2026-12-11T18:18:39.64Z] 6 after: GET key quorum threshold still 2
+
+[2026-12-11T18:18:39.64Z] COLD vs WARM: sign-time call on a contract not checked recently, then precheck, then sign
+[2026-12-11T18:18:39.64Z] ------------------------------------------------------------------------------
+[2026-12-11T18:18:39.64Z] CW target 0x4200000000000000000000000000000000000011 (a Base system contract)
+[2026-12-11T18:18:40.14Z] CW sign-time guard note: no calldata
+[2026-12-11T18:18:40.14Z] CW sign-time guard: REFUSED -> refused (fail closed): to answer has no verdict (SafeToCall said: free limit reached for your address (30 checks per UTC day))
+[2026-12-11T18:18:40.14Z] CW 0x4200000000000000000000000000000000000011 was already warm on SafeToCall (499 ms, 1 call(s)); trying next
+[2026-12-11T18:18:40.14Z] CW target 0x4200000000000000000000000000000000000012 (a Base system contract)
+[2026-12-11T18:18:40.14Z]    (pacing: free tier is 10 checks/min; waiting 25 s, not counted in latency)
+[2026-12-11T18:19:05.60Z] CW sign-time guard note: no calldata
+[2026-12-11T18:19:05.60Z] CW sign-time guard: REFUSED -> refused (fail closed): to check failed: TimeoutError: SafeToCall gave no answer within the time budget
+[2026-12-11T18:19:05.60Z] CW 0x4200000000000000000000000000000000000012 was already warm on SafeToCall (0 ms, 0 call(s)); trying next
+[2026-12-11T18:19:05.60Z] CW target 0x4200000000000000000000000000000000000013 (a Base system contract)
+[2026-12-11T18:19:05.60Z]    (pacing: free tier is 10 checks/min; waiting 1 s, not counted in latency)
+[2026-12-11T18:19:07.35Z] CW sign-time guard note: no calldata
+[2026-12-11T18:19:07.35Z] CW sign-time guard: REFUSED -> refused (fail closed): to answer has no verdict (SafeToCall said: free limit reached for your address (30 checks per UTC day))
+[2026-12-11T18:19:07.35Z] CW 0x4200000000000000000000000000000000000013 was already warm on SafeToCall (1754 ms, 1 call(s)); trying next
+[2026-12-11T18:19:07.35Z] CW target 0x420000000000000000000000000000000000000F (a Base system contract)
+[2026-12-11T18:19:07.74Z] CW sign-time guard note: no calldata
+[2026-12-11T18:19:07.74Z] CW sign-time guard: REFUSED -> refused (fail closed): to answer has no verdict (SafeToCall said: free limit reached for your address (30 checks per UTC day))
+[2026-12-11T18:19:07.74Z] CW 0x420000000000000000000000000000000000000F was already warm on SafeToCall (386 ms, 1 call(s)); trying next
+[2026-12-11T18:19:07.74Z] CW target 0x4200000000000000000000000000000000000014 (a Base system contract)
+[2026-12-11T18:19:07.74Z]    (pacing: free tier is 10 checks/min; waiting 1 s, not counted in latency)
+[2026-12-11T18:19:09.32Z] CW sign-time guard note: no calldata
+[2026-12-11T18:19:09.32Z] CW sign-time guard: REFUSED -> refused (fail closed): to answer has no verdict (SafeToCall said: free limit reached for your address (30 checks per UTC day))
+[2026-12-11T18:19:09.32Z] CW 0x4200000000000000000000000000000000000014 was already warm on SafeToCall (1581 ms, 1 call(s)); trying next
+[2026-12-11T18:19:09.32Z] CW no cold candidate found (all were warm); cold latency not measured this run
+
+[2026-12-11T18:19:09.32Z] WARM repeats: 3 more sign-time checks of the COND 1 target
+[2026-12-11T18:19:09.32Z] ------------------------------------------------------------------------------
+[2026-12-11T18:19:09.65Z] W1 SafeToCall 0x4200000000000000000000000000000000000006: 329 ms (1 call)
+[2026-12-11T18:19:09.65Z]    (pacing: free tier is 10 checks/min; waiting 1 s, not counted in latency)
+[2026-12-11T18:19:10.57Z] W2 SafeToCall 0x4200000000000000000000000000000000000006: 917 ms (1 call)
+[2026-12-11T18:19:10.57Z]    (pacing: free tier is 10 checks/min; waiting 2 s, not counted in latency)
+[2026-12-11T18:19:12.85Z] W3 SafeToCall 0x4200000000000000000000000000000000000006: 2279 ms (1 call)
+
+[2026-12-11T18:19:12.85Z] LOCAL: guard fail-closed and calldata-decoding checks (no network; stub answers)
+[2026-12-11T18:19:12.85Z] ------------------------------------------------------------------------------
+[2026-12-11T18:19:12.85Z] L timeout                                -> REFUSED: refused (fail closed): to check failed: TimeoutError: no answer in time
+[2026-12-11T18:19:12.85Z] L rate-limited answer                    -> REFUSED: refused (fail closed): to answer has no verdict (SafeToCall said: too many checks (max 10 per minute))
+[2026-12-11T18:19:12.85Z] L answer without verdict                 -> REFUSED: refused (fail closed): to answer has no verdict (got None)
+[2026-12-11T18:19:12.85Z] L unknown verdict 'ok'                   -> REFUSED: refused (fail closed): to answer has no verdict (got 'ok')
+[2026-12-11T18:19:12.85Z] L no_flags_found but no not_checked      -> REFUSED: refused (fail closed): to answer has no not_checked list
+[2026-12-11T18:19:12.85Z] L caution, sign_on_caution=False         -> REFUSED: refused: verdict caution and sign_on_caution=False
+[2026-12-11T18:19:12.85Z] L caution, sign_on_caution=True          -> SIGNED : signed: worst verdict caution over 1 address(es)
+[2026-12-11T18:19:12.85Z] L eth_sendTransaction (broadcast)        -> REFUSED: refused: rpc method 'eth_sendTransaction' not allowed by policy
+[2026-12-11T18:19:12.85Z] L no privy-request-expiry                -> REFUSED: refused: privy-request-expiry missing, past, or more than 600 s ahead
+[2026-12-11T18:19:12.85Z] L expiry 24 h ahead                      -> REFUSED: refused: privy-request-expiry missing, past, or more than 600 s ahead
+[2026-12-11T18:19:12.85Z] L increaseAllowance(stop spender)        -> REFUSED: refused: spender <STOP_ADDRESS> verdict stop (stub: flagged)
+[2026-12-11T18:19:12.85Z] L                                           decoded increaseAllowance: spender=<STOP_ADDRESS>
+[2026-12-11T18:19:12.85Z] L ERC-2612 permit(spender=stop)          -> REFUSED: refused: spender <STOP_ADDRESS> verdict stop (stub: flagged)
+[2026-12-11T18:19:12.85Z] L                                           decoded permit (ERC-2612): spender=<STOP_ADDRESS>
+[2026-12-11T18:19:12.85Z] L Permit2 approve(token, spender=stop)   -> REFUSED: refused: spender <STOP_ADDRESS> verdict stop (stub: flagged)
+[2026-12-11T18:19:12.85Z] L                                           decoded Permit2 approve: token=0x4200000000000000000000000000000000000006, spender=<STOP_ADDRESS>
+[2026-12-11T18:19:12.85Z] L Permit2 permit single(token=stop)      -> REFUSED: refused: token <STOP_ADDRESS> verdict stop (stub: flagged)
+[2026-12-11T18:19:12.85Z] L                                           decoded Permit2 permit (single): token=<STOP_ADDRESS>, spender=0x1111111111111111111111111111111111111111
+[2026-12-11T18:19:12.85Z] L Permit2 permit batch(spender=stop)     -> REFUSED: refused: spender <STOP_ADDRESS> verdict stop (stub: flagged)
+[2026-12-11T18:19:12.85Z] L                                           decoded Permit2 permit (batch): token=0x4200000000000000000000000000000000000006, token=0x1111111111111111111111111111111111111111, spender=<STOP_ADDRESS>
+[2026-12-11T18:19:12.85Z] L setApprovalForAll(operator=stop)       -> REFUSED: refused: operator <STOP_ADDRESS> verdict stop (stub: flagged)
+[2026-12-11T18:19:12.85Z] L                                           decoded setApprovalForAll: operator=<STOP_ADDRESS>
+[2026-12-11T18:19:12.85Z] L approve(other spender), all clear      -> SIGNED : signed: worst verdict no_flags_found over 2 address(es)
+[2026-12-11T18:19:12.85Z] L                                           decoded approve: spender=0x1111111111111111111111111111111111111111
+[2026-12-11T18:19:12.85Z] L approve() with truncated calldata      -> REFUSED: refused: malformed request (approve calldata did not decode: Tried to read 32 bytes, only got 10 bytes.)
+
+[2026-12-11T18:19:13.14Z] END
+[2026-12-11T18:19:13.14Z] ------------------------------------------------------------------------------
+[2026-12-11T18:19:13.14Z] END Base balance of wallet: 0 wei. Nothing was broadcast (eth_signTransaction calls, no send).
+[2026-12-11T18:19:13.14Z] LATENCY SafeToCall warm (1 call): n=10 min=329 median=485 max=2279 ms
+[2026-12-11T18:19:13.14Z] LATENCY SafeToCall cold (precheck, incl. retries): n=0
+[2026-12-11T18:19:13.14Z] LATENCY Privy round trip (all calls): n=20 min=281 median=386 max=556 ms
+[2026-12-11T18:19:13.14Z] RESULTS {"1_both_sign": 200, "1b_caution_signed": 200, "2a_stop_agent_alone": 401, "2b_agent_alone_control": 401, "approve_stop_spender": 401, "3a_tamper_to": 401, "3b_tamper_data": 401, "3c_tamper_order_swapped": 401, "4a_replay_within_expiry": 200, "4b_replay_after_expiry": 401, "5a_fail_closed": [false, 401], "5b_fail_closed": [false, 401], "6a-rpc": 401, "6a-owner": 401, "6a-quorum": 401, "6a-export": 401, "6b-owner": 401, "6b-quorum": 401, "6b-export": 401}
+
+==============================================================================
+POST-RUN NOTES (added by hand after the run; the lines above are unedited)
+- COLD vs WARM: every SafeToCall call in that section was answered with
+  "free limit reached for your address (30 checks per UTC day)" (or a client
+  timeout while paced). The guard refused each time (fail closed), which is
+  correct. The words "was already warm" on the CW lines are a labeling bug in
+  that run's script, not a measurement; the script is fixed. Cold latency was
+  therefore NOT measured in this run. Re-run after 00:00 UTC with:
+      python run_demo.py --coldwarm      (writes run_coldwarm.log)
+- WARM repeats W1-W3: the script did not check the verdict of these answers;
+  they are most likely the same daily-limit answers, so their times (329, 917,
+  2279 ms) are NOT valid warm-check latencies. Valid warm numbers are the
+  7 "verdict=..." lines in COND 1/1b/2a/AP(x2)/3/4b: 361-526 ms
+  (median 466 ms). The LATENCY line above (n=10) wrongly includes W1-W3.
