@@ -10,7 +10,7 @@ address the exact request body touches: the `to` address, plus the spender
 Permit2 approve+permit calldata.
 
   any address "stop"          -> refuse (no signature)
-  any address "caution"       -> sign and log the reason (policy: sign_on_caution)
+  any address "caution"       -> refuse by default; sign and log the reason only if sign_on_caution=True
   all "no_flags_found"        -> sign
   error / timeout / rate limit / no verdict / no not_checked /
   check not finished in time  -> refuse ("fail closed")
@@ -53,7 +53,7 @@ RPC_URL_RE = re.compile(r"^https://api\.privy\.io/v1/wallets/[A-Za-z0-9]+/rpc$")
 
 @dataclass
 class GuardPolicy:
-    sign_on_caution: bool = True                 # configurable
+    sign_on_caution: bool = False                # default: refuse caution (a person decides); set True to sign and log
     allowed_rpc_methods: tuple = ("eth_signTransaction",)
     request_timeout_s: float = 10.0              # one HTTP call to SafeToCall
     max_wait_s: float = 10.0                     # sign time: total budget, then refuse

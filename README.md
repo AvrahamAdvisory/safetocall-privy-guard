@@ -103,10 +103,12 @@ Keep the expiry short.
 
 ## Guard policy (`guard.py`, `GuardPolicy`)
 
+Note: answers from the free public MCP endpoint are not signed yet; the audit log keeps them exactly as received. Signed answers come from the paid or key routes (see https://safetocall.xyz/verify).
+
 | verdict / situation | action |
 |---|---|
 | any address `stop` | refuse |
-| any address `caution` | sign and log the reason (`sign_on_caution=True`, configurable) |
+| any address `caution` | refuse by default, so a person decides (`sign_on_caution=False`). Set `sign_on_caution=True` to sign and log the reason instead, for example inside limits the owner set in advance. The measured run used `True`. |
 | all addresses `no_flags_found` | sign |
 | error, timeout, rate-limit answer, no `verdict`, no `not_checked` | refuse |
 | check still running after `max_wait_s` (10 s) | refuse with "check not finished; retry in ~N s or run precheck() beforehand" |
@@ -194,7 +196,7 @@ checks; run `--coldwarm` on another day.
 import json
 from guard import GuardPolicy, review_and_cosign, precheck, decision_record
 
-policy = GuardPolicy(sign_on_caution=True)
+policy = GuardPolicy()                               # caution -> refuse; GuardPolicy(sign_on_caution=True) to sign and log
 precheck(8453, tx, policy)                           # early, while the agent plans
 d = review_and_cosign(request, guard_key, policy)    # request = {method, url, body, headers}
 with open("audit.jsonl", "a", encoding="utf-8") as f:
